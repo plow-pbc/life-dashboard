@@ -609,6 +609,32 @@ body {
      (4.3–5:1 on the background) to read from across the kitchen */
   color: #5b6170;
 }
+/* the alert (card 1): one line, accented, never wraps into the grid */
+.hdr-alert {
+  flex: none;
+  margin-top: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--clay-ink);
+}
+
+/* posted HTML tiles (card 6): the producer's fragment fills the slot */
+.message-card {
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+.message-card .tile-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
 
 .tile-empty {
   margin: 0;

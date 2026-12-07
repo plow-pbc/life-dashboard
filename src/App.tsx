@@ -24,9 +24,9 @@ const CAL_LOAD_LIMIT = 500;
 // the Home tile's NEXT_N rail. Still a cap; the rail scrolls.
 const CAL_PANE_NEXT_N = 50;
 
-// The agent's line in the Home header is the only remaining posted card (card 2).
-// Weather and sports are self-fetching components, not posted cards.
-const AGENT_LINE_CARD = '2';
+// The posted cards Home shows: 1 the alert and 2 the agent's line in the header,
+// 6 the to-do list tile. Weather and sports are self-fetching components.
+const POSTED_CARDS = ['1', '2', '6'] as const;
 
 type State = { kind: 'loading' } | CalendarResult;
 
@@ -36,7 +36,7 @@ type State = { kind: 'loading' } | CalendarResult;
 // are cheap to swap. See nav.ts for the hash-routing rationale.
 export function App() {
   const [state, setState] = useState<State>({ kind: 'loading' });
-  const [agentLine, setAgentLine] = useState<MessageType | null>(null);
+  const [cards, setCards] = useState<Record<string, MessageType | null>>({});
   // The URL hash is the single routing source of truth: it carries the active tab.
   // A bare URL (the Pi's hourly recycle) → Home; a reload keeps the hash → stays put.
   const [hash, setHash] = useState<string>(() => location.hash);
@@ -96,16 +96,18 @@ export function App() {
       if (!cancelled) setState(result);
     })();
 
-    (async () => {
-      try {
-        const res = await fetch(`api/message?card=${AGENT_LINE_CARD}`);
-        if (!res.ok) return;
-        const body = (await res.json()) as { message: MessageType | null };
-        if (!cancelled) setAgentLine(body.message);
-      } catch {
-        // Non-critical: the header shows just the clock; the rest loads.
-      }
-    })();
+    for (const card of POSTED_CARDS) {
+      (async () => {
+        try {
+          const res = await fetch(`api/message?card=${card}`);
+          if (!res.ok) return;
+          const body = (await res.json()) as { message: MessageType | null };
+          if (!cancelled) setCards((prev) => ({ ...prev, [card]: body.message }));
+        } catch {
+          // Non-critical: a card that fails to load stays empty; the rest loads.
+        }
+      })();
+    }
 
     // Reload for fresh data every REFRESH_MS, held while the Pinch embed is showing
     // (see reloadGate.ts) so a reload never moves someone's place in a recipe.
@@ -137,7 +139,7 @@ export function App() {
         >
           {tab === 'home' && (
             <HomePane
-              agentLine={agentLine}
+              cards={cards}
               events={events}
               upNext={upNext}
               staleGeneratedAt={staleGeneratedAt}
