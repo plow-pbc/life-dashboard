@@ -318,7 +318,7 @@ describe('fetchSports', () => {
     );
   });
 
-  describe('college football team schedule', () => {
+  describe('college team schedules', () => {
     // An ESPN team-schedule event: status lives on the competition, the score
     // is { displayValue }, and the logo sits in team.logos[].
     function schedEvent({ id, date, away, home, state = 'pre', score }) {
@@ -349,7 +349,33 @@ describe('fetchSports', () => {
       expect(fetchImpl.mock.calls.map((c) => c[0])).toEqual([
         'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80',
         'https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/OKST/schedule',
+        'https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/OKST/schedule?seasontype=3',
       ]);
+    });
+
+    it("shows a men's basketball game from the team's schedule, read by ESPN id", async () => {
+      const fetchImpl = vi.fn(async (url) =>
+        url.endsWith('/teams/24/schedule')
+          ? json({ events: [schedEvent({ id: '90', date: '2026-10-20T03:00Z', away: 'UNCO', home: 'STAN' })] })
+          : json(url.includes('/schedule') ? { events: [] } : scoreboard([])),
+      );
+      const games = await fetchSports(
+        [{ abbr: 'STAN', id: '24', sport: 'basketball', league: 'mens-college-basketball' }],
+        { now: NOW, fetchImpl },
+      );
+      expect(fetchImpl.mock.calls[0][0]).toBe(
+        'https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50',
+      );
+      expect(games.map((g) => [g.id, g.league])).toEqual([['90', 'NCAAM']]);
+    });
+
+    it('shows a postseason game from the postseason schedule', async () => {
+      const bowl = schedEvent({ id: '95', date: '2026-10-24T00:30Z', away: 'ORST', home: 'OKST' });
+      const fetchImpl = vi.fn(async (url) =>
+        json(url.endsWith('?seasontype=3') ? { events: [bowl] } : url.includes('/schedule') ? { events: [] } : scoreboard([])),
+      );
+      const games = await fetchSports(OKST, { now: NOW, fetchImpl });
+      expect(games.map((g) => g.id)).toEqual(['95']);
     });
 
     it('adds later games from the schedule and keeps one copy of a game in both feeds', async () => {

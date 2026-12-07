@@ -43,17 +43,23 @@ const LEAGUE_SLUG_FIXES = {
 // Query strings some league scoreboards need. College football's default
 // scoreboard lists only games with a ranked team in them, so an unranked
 // followed team (playing another unranked team) would silently never appear;
-// `groups=80` asks for every FBS game that week instead.
+// `groups=80` asks for every FBS game that week instead; `groups=50` does the
+// same for Division I men's basketball.
 const LEAGUE_QUERY = {
   'college-football': '?groups=80',
+  'mens-college-basketball': '?groups=50',
 };
 
 // Leagues whose per-team schedule is read as well as the scoreboard. The
 // scoreboard only covers ESPN's current week, so a followed team's later games
 // inside the window would otherwise never show. The value is the league label
-// the tile shows, since the schedule payload carries none.
+// the tile shows, since the schedule payload carries none. Each team's regular
+// season and postseason (bowls, tournaments) are separate schedule feeds.
+// Men's basketball schedules are addressed by ESPN's numeric team id, not the
+// abbreviation, so a followed team there carries an `id`.
 const SCHEDULE_LEAGUES = {
   'college-football': 'NCAAF',
+  'mens-college-basketball': 'NCAAM',
 };
 
 // Leagues ESPN publishes NO scoreboard feed for under any known slug. A team in
@@ -189,15 +195,14 @@ const ESPN = 'https://site.api.espn.com/apis/site/v2/sports';
 
 // The feeds read for one followed team. Each is [kind, url, reshape-to-scoreboard];
 // `kind` says which pool its games go into (see fetchSports).
-function teamFeeds({ sport, abbr }, league) {
+function teamFeeds({ sport, abbr, id }, league) {
   const feeds = [['scoreboard', `${ESPN}/${sport}/${league}/scoreboard${LEAGUE_QUERY[league] ?? ''}`, (json) => json]];
   const label = SCHEDULE_LEAGUES[league];
   if (label) {
-    feeds.push([
-      'schedule',
-      `${ESPN}/${sport}/${league}/teams/${encodeURIComponent(abbr)}/schedule`,
-      (json) => scheduleAsScoreboard(json, label),
-    ]);
+    const schedule = `${ESPN}/${sport}/${league}/teams/${encodeURIComponent(id ?? abbr)}/schedule`;
+    for (const url of [schedule, `${schedule}?seasontype=3`]) {
+      feeds.push(['schedule', url, (json) => scheduleAsScoreboard(json, label)]);
+    }
   }
   return feeds;
 }

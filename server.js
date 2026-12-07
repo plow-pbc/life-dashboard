@@ -113,6 +113,8 @@ const weatherStore = createWeatherFetcher({
 // array of { abbr, sport, league }, e.g.
 //   [{"abbr":"SF","sport":"football","league":"nfl"},
 //    {"abbr":"GS","sport":"basketball","league":"nba"}]
+// A men's college basketball team also needs ESPN's numeric team `id`, e.g.
+//   {"abbr":"STAN","id":"24","sport":"basketball","league":"mens-college-basketball"}
 // Blank or malformed → an empty list, and the tile shows "No upcoming games".
 let sportsTeams = [];
 if (process.env.SPORTS_TEAMS) {
