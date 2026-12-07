@@ -22,7 +22,7 @@ export type Message = {
 // viewer knows NOTHING about weather or sports specifically: all per-type
 // richness lives in the producer-emitted HTML — including its own <style> — which
 // references only the viewer's shared theme tokens/fonts, never viewer widget CSS.
-export const CARDS = ['1', '2', '3', '4', '5'] as const;
+export const CARDS = ['1', '2', '3', '4', '5', '6'] as const;
 export type CardSlot = (typeof CARDS)[number];
 
 // Empty-slot hint text — the de-facto producer placement, a default NOT a
@@ -33,6 +33,7 @@ const EMPTY_HINT: Record<CardSlot, string> = {
   '3': 'weather',
   '4': 'digest',
   '5': 'sports',
+  '6': 'priorities',
 };
 
 // Warm category accent travels with the card POSITION (a stable palette across
@@ -43,6 +44,7 @@ const CARD_ACCENT: Record<CardSlot, string> = {
   '3': 'c-cornflower',
   '4': 'c-seaglass',
   '5': 'c-clay',
+  '6': 'c-lavender',
 };
 
 // Pure presentation derivation for a card slot — kept out of the component so

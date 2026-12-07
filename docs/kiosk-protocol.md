@@ -91,6 +91,10 @@ field shape are rejected with 422.
 | 3 | `weather` | ld-weather | self-contained HTML tile |
 | 4 | `digest` | ld-weekly-digest | plain text, long-form (viewer-clamped) |
 | 5 | `sports` | ld-sports | self-contained HTML tile |
+| 6 | `priorities` | ld-priorities | self-contained HTML tile |
+
+Home displays cards 1, 2 and 6; it draws weather and sports from the viewer's
+own feeds, so cards 3, 4 and 5 are stored but not shown.
 
 Card 1 is shared: a calendar nudge and the morning triage alert both land in
 the alert slot; latest-per-card means the newest of the two shows.

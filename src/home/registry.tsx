@@ -6,6 +6,7 @@ import { Banner } from '../components/Banner';
 import { CalendarMini } from '../components/CalendarMini';
 import { CookTonight } from '../components/CookTonight';
 import { Header } from '../components/Header';
+import { Message } from '../components/Message';
 import { Sports, type Game } from '../components/Sports';
 import { Weather } from '../components/Weather';
 import type { Event } from '../types';
@@ -13,8 +14,8 @@ import type { WidgetId } from './layout';
 
 /** Everything a Home widget may need, threaded down from the shell. */
 export type HomeContext = {
-  /** The agent's one line: posted card 2. */
-  agentLine: MessageType | null;
+  /** Posted cards by number: 1 the alert, 2 the agent's line, 6 the to-do list. */
+  cards: Record<string, MessageType | null>;
   /** The app clock, ticking each minute (shifted when `?at=` forces it). */
   now: Date;
   /** The household calendar's events. */
@@ -43,7 +44,7 @@ type WidgetDef = { surface: Surface; render: (ctx: HomeContext) => ReactNode };
 export const WIDGETS: Record<WidgetId, WidgetDef> = {
   header: {
     surface: 'bare',
-    render: ({ agentLine, now }) => <Header line={agentLine} now={now} />,
+    render: ({ cards, now }) => <Header line={cards['2'] ?? null} alert={cards['1'] ?? null} now={now} />,
   },
   cooking: {
     surface: 'tile',
@@ -90,4 +91,8 @@ export const WIDGETS: Record<WidgetId, WidgetDef> = {
     ),
   },
   photos: { surface: 'tile', render: () => <Banner /> },
+  todo: {
+    surface: 'glass',
+    render: ({ cards }) => <Message card="6" message={cards['6'] ?? null} />,
+  },
 };

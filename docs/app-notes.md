@@ -76,9 +76,9 @@ JSON store (`data/messages.json`) keyed by **card number**: in local/fork mode
 each POST writes the latest message for its card slot, so a chatty producer
 can never evict another card's content; in paired mode the 60 s poll
 write-through does the same. The kiosk browser fetches `/api/message?card=N` from
-the same-origin server (the bearer token never reaches the browser) and renders
-five numbered slots. A card whose slot has no stored message renders a quiet
-invitation placeholder so the layout stays at fixed dimensions all day.
+the same-origin server (the bearer token never reaches the browser) for the
+cards Home shows (see Home layout). The to-do tile with no stored message
+renders a quiet invitation placeholder so the layout stays fixed all day.
 
 ### Home layout
 
@@ -88,19 +88,23 @@ of units and only which widget fills a slot changes, never its size:
 ```
 ┌───────────────────────────────┐
 │ clock · date · card 2 line    │  header, 4×1
+│ card 1 alert                  │
 ├───────────────────────────────┤
 │             hero              │  4×2 — the moment picks what fills it
 ├───────────────┬───────────────┤
-│               │  side slot 1  │
-│   calendar    ├───────────────┤
-│  (2 weeks +   │  side slot 2  │  three 2×1 slots
-│   up next)    ├───────────────┤
-│               │  side slot 3  │
+│   calendar    │  side slot 1  │
+│  (2 weeks +   ├───────────────┤
+│   up next)    │  side slot 2  │  three 2×1 slots
+├───────────────┼───────────────┤
+│ card 6 to-dos │  side slot 3  │
 └───────────────┴───────────────┘
 ```
 
-**Card 2** is the only posted card on Home: its text is the line under the
-clock, shrunk to fit and clamped, so keep it to one short line. The hero shows
+Home shows three posted cards. **Card 2** is the line under the clock, shrunk
+to fit and clamped, so keep it to one short line. **Card 1** (the alert) sits
+beneath it on one ellipsized line and disappears when the card is empty.
+**Card 6** (the to-do list) fills the 2×1 tile under the calendar with its
+producer's HTML. The hero shows
 weather from 5 to 11am, a followed team's game from 2h before its start until
 4h after, and otherwise the planned (else most recent) meal; a dinner planned
 tonight holds the hero until 7:30pm (`src/home/moments.ts`). Whatever is in the
@@ -116,8 +120,8 @@ A snapshot without one falls back to the most recently cooked recipe.
 POST body: `{ card, type, text }` — all three required, trimmed; any non-empty
 string is accepted for each field. An optional `title` (string) controls the
 card's eyebrow. GET with `?card=K` returns `{ message }` (null when the slot has
-no content). Messages posted to a card other than `'1'`–`'5'` are accepted and
-stored but never displayed (the kiosk only fetches those five).
+no content). Every card is accepted and stored, but Home fetches and displays only cards
+`'1'`, `'2'` and `'6'`.
 
 **The card's eyebrow is producer-controlled via the optional `title`** — omit it
 and the card shows its `type` as the small uppercase label (`type: 'affirmation'`
